@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WordWise - Language Learning App</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px 14px;min-height:100vh;background:linear-gradient(135deg,#ecfeff,#eef2ff);font-family:Arial,sans-serif;color:#1e293b}
+.app{max-width:760px;margin:auto}
+header{text-align:center;padding:12px 0 22px}
+.tag{display:inline-block;background:#cffafe;color:#155e75;border-radius:20px;padding:7px 12px;font-size:12px;font-weight:bold}
+h1{margin:12px 0 6px;font-size:30px}
+.sub{margin:0;color:#64748b}
+.panel{background:white;border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 10px 28px #33415512}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tab{background:#f1f5f9;color:#334155}
+.tab.active{background:#0e7490;color:white}
+h2{font-size:19px;margin:0 0 14px}
+.category{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}
+.category button{background:#ecfeff;color:#155e75}
+.category button.active{background:#0e7490;color:white}
+.word-card{border:1px solid #e2e8f0;background:#f8fafc;border-radius:15px;padding:24px;text-align:center}
+.label{font-size:11px;letter-spacing:1.3px;color:#0e7490;font-weight:bold}
+#word{font-size:30px;margin:12px 0 6px}
+#meaning{font-size:20px;color:#475569;margin:0 0 8px}
+#example{color:#64748b;font-size:14px;line-height:1.5;margin:10px 0 18px}
+.actions,.row{display:flex;gap:9px;flex-wrap:wrap;justify-content:center}
+button{border:0;border-radius:10px;padding:11px 15px;font-weight:bold;cursor:pointer;font-size:14px}
+button:focus,input:focus{outline:3px solid #bae6fd;outline-offset:2px}
+.primary{background:#0e7490;color:white}
+.secondary{background:#e0f2fe;color:#075985}
+.light{background:#f1f5f9;color:#334155}
+button:disabled{opacity:.45;cursor:not-allowed}
+.stat{display:flex;justify-content:space-between;color:#64748b;font-size:13px;margin:14px 0 8px}
+.bar{height:8px;background:#e2e8f0;border-radius:20px;overflow:hidden}
+.bar span{display:block;height:100%;background:#06b6d4;width:0}
+.quiz-question{font-size:20px;font-weight:bold;margin:10px 0 16px}
+.option{display:block;width:100%;text-align:left;background:#f1f5f9;color:#1e293b;margin:8px 0}
+.option.correct{background:#dcfce7;color:#166534}
+.option.wrong{background:#fee2e2;color:#991b1b}
+.feedback{min-height:22px;color:#0e7490;font-size:14px;margin:12px 0}
+input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;margin:6px 0 12px}
+.hidden{display:none}
+.note{font-size:12px;color:#64748b;line-height:1.5}
+footer{text-align:center;color:#94a3b8;font-size:12px;padding:5px}
+@media(max-width:480px){h1{font-size:26px}.panel{padding:16px}#word{font-size:27px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header><span class="tag">LEARN • PRACTISE • IMPROVE</span><h1>🌍 WordWise</h1><p class="sub">Build your English vocabulary one word at a time.</p></header>
+
+<section class="panel">
+<div class="tabs">
+<button class="tab active" data-tab="lesson">📖 Lessons</button>
+<button class="tab" data-tab="quiz">📝 Quiz</button>
+<button class="tab" data-tab="progress">📊 My Progress</button>
+</div>
+
+<div id="lessonView">
+<h2>Daily Vocabulary</h2>
+<div class="category">
+<button class="active" data-category="all">All</button>
+<button data-category="daily">Daily Words</button>
+<button data-category="travel">Travel</button>
+<button data-category="study">Study</button>
+</div>
+<div class="word-card">
+<div class="label">ENGLISH WORD</div>
+<h3 id="word">Curious</h3>
+<p id="meaning">ஆர்வமுள்ள</p>
+<p id="example">Example: I am curious to learn something new.</p>
+<div class="actions">
+<button class="secondary" id="speakBtn">🔊 Listen</button>
+<button class="primary" id="nextWord">Next Word →</button>
+</div>
+</div>
+<div class="stat"><span id="wordCount">Word 1 of 12</span><span id="learnedCount">0 learned</span></div>
+<div class="bar"><span id="progressBar"></span></div>
+<p class="note">Meanings are shown in Tamil to support beginners. Tap Listen to hear the English word when your browser supports speech.</p>
+</div>
+
+<div id="quizView" class="hidden">
+<h2>Quick Practice</h2>
+<p class="note">Choose the correct Tamil meaning for the English word.</p>
+<div class="quiz-question" id="quizQuestion">What is the meaning of "Curious"?</div>
+<div id="options"></div>
+<div class="feedback" id="feedback" aria-live="polite"></div>
+<button class="primary" id="nextQuestion">Next Question →</button>
+</div>
+
+<div id="progressView" class="hidden">
+<h2>Your Learning Progress</h2>
+<div class="word-card">
+<div class="label">WORDS MARKED AS LEARNED</div>
+<h3 id="totalLearned" style="font-size:38px;margin:12px">0</h3>
+<p class="note">Tap “Mark as Learned” during a lesson to track the words you have studied.</p>
+<button class="primary" id="resetProgress">Reset Progress</button>
+</div>
+<p class="note" id="progressMessage">Your progress is saved in this browser on this device.</p>
+</div>
+</section>
+
+<section class="panel">
+<h2>⭐ Mark a Word as Learned</h2>
+<p class="note">When you finish studying the displayed word, save it to your progress.</p>
+<button class="primary" id="markLearned">Mark as Learned ✓</button>
+<p class="feedback" id="learnMessage" aria-live="polite"></p>
+</section>
+<footer>WordWise • Language Learning App</footer>
+</main>
+<script>
+const words=[
+ {word:"Curious",meaning:"ஆர்வமுள்ள",example:"I am curious to learn something new.",category:"daily"},
+ {word:"Brave",meaning:"தைரியமான",example:"She is a brave student.",category:"daily"},
+ {word:"Improve",meaning:"மேம்படுத்து",example:"I want to improve my English.",category:"study"},
+ {word:"Journey",meaning:"பயணம்",example:"Our journey was exciting.",category:"travel"},
+ {word:"Explore",meaning:"ஆராய்ந்து பார்",example:"We explore new places.",category:"travel"},
+ {word:"Achieve",meaning:"சாதித்தல்",example:"Work hard to achieve your goal.",category:"study"},
+ {word:"Polite",meaning:"மரியாதையான",example:"Always be polite to others.",category:"daily"},
+ {word:"Knowledge",meaning:"அறிவு",example:"Knowledge helps us grow.",category:"study"},
+ {word:"Ticket",meaning:"பயணச்சீட்டு",example:"I bought a train ticket.",category:"travel"},
+ {word:"Confident",meaning:"தன்னம்பிக்கையுள்ள",example:"Be confident when you speak.",category:"daily"},
+ {word:"Practice",meaning:"பயிற்சி",example:"Practice English every day.",category:"study"},
+ {word:"Destination",meaning:"சேருமிடம்",example:"Chennai is our destination.",category:"travel"}
+];
+let category="all",visibleWords=words.slice(),wordIndex=0,quizIndex=0,answered=false;
+let learned=new Set(JSON.parse(localStorage.getItem("wordwiseLearned")||"[]"));
+const $=id=>document.getElementById(id);
+function renderWord(){
+ if(wordIndex>=visibleWords.length)wordIndex=0;
+ const item=visibleWords[wordIndex];
+ $("word").textContent=item.word;$("meaning").textContent=item.meaning;$("example").textContent="Example: "+item.example;
+ $("wordCount").textContent=`Word ${wordIndex+1} of ${visibleWords.length}`;
+ $("learnedCount").textContent=learned.size+" learned";
+ $("progressBar").style.width=(learned.size/words.length*100)+"%";
+ $("markLearned").textContent=learned.has(item.word)?"✓ Already Learned":"Mark as Learned ✓";
+ $("learnMessage").textContent="";
+}
+function saveLearned(){localStorage.setItem("wordwiseLearned",JSON.stringify([...learned]));}
+function showTab(tab){
+ document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+ $("lessonView").classList.toggle("hidden",tab!=="lesson");
+ $("quizView").classList.toggle("hidden",tab!=="quiz");
+ $("progressView").classList.toggle("hidden",tab!=="progress");
+ $("totalLearned").textContent=learned.size;
+}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+document.querySelectorAll("[data-category]").forEach(b=>b.addEventListener("click",()=>{
+ category=b.dataset.category;
+ document.querySelectorAll("[data-category]").forEach(x=>x.classList.toggle("active",x===b));
+ visibleWords=category==="all"?words.slice():words.filter(w=>w.category===category);
+ wordIndex=0;renderWord();
+}));
+$("nextWord").addEventListener("click",()=>{wordIndex=(wordIndex+1)%visibleWords.length;renderWord();});
+$("speakBtn").addEventListener("click",()=>{
+ if(!("speechSynthesis" in window)){ $("learnMessage").textContent="Speech is not supported in this browser.";return;}
+ const utterance=new SpeechSynthesisUtterance(visibleWords[wordIndex].word);
+ utterance.lang="en-US";speechSynthesis.cancel();speechSynthesis.speak(utterance);
+});
+$("markLearned").addEventListener("click",()=>{
+ const item=visibleWords[wordIndex];
+ if(learned.has(item.word)){$("learnMessage").textContent="You have already marked this word as learned.";return;}
+ learned.add(item.word);saveLearned();renderWord();$("learnMessage").textContent="Great work! Your progress has been saved.";
+});
+function renderQuiz(){
+ answered=false;
+ const item=words[quizIndex];
+ $("quizQuestion").textContent=`What is the Tamil meaning of "${item.word}"?`;
+ $("feedback").textContent="";
+ const choices=[item.meaning];
+ while(choices.length<4){const candidate=words[Math.floor(Math.random()*words.length)].meaning;if(!choices.includes(candidate))choices.push(candidate);}
+ choices.sort(()=>Math.random()-.5);
+ $("options").innerHTML="";
+ choices.forEach(choice=>{
+  const button=document.createElement("button");button.className="option";button.textContent=choice;
+  button.addEventListener("click",()=>{
+   if(answered)return;answered=true;
+   if(choice===item.meaning){button.classList.add("correct");$("feedback").textContent="Correct! Well done 🎉";}
+   else{button.classList.add("wrong");$("feedback").textContent="Not quite. Correct answer: "+item.meaning;}
+   [...$("options").children].forEach(b=>{if(b.textContent===item.meaning)b.classList.add("correct");});
+  });
+  $("options").appendChild(button);
+ });
+}
+$("nextQuestion").addEventListener("click",()=>{quizIndex=(quizIndex+1)%words.length;renderQuiz();});
+$("resetProgress").addEventListener("click",()=>{
+ if(confirm("Reset all your learning progress?")){learned.clear();saveLearned();$("totalLearned").textContent="0";renderWord();}
+});
+renderWord();renderQuiz();
+</script>
+</body>
+</html>
